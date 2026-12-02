@@ -92,35 +92,22 @@ def commit_sha() -> str:
     ).stdout.strip()
 
 
-def ensure_github_tag() -> None:
-    name = tag()
-    sha = commit_sha()
-    status, payload = api("GET", f"/repos/{repo()}/git/ref/tags/{name}")
-    if status == 200 and isinstance(payload, dict):
-        existing = payload.get("object", {}).get("sha")
-        if existing and existing != sha:
-            raise RuntimeError(f"GitHub tag {name} points to {existing}, expected {sha}")
-        print(f"GitHub tag exists: {name} -> {sha}")
-        return
-    status, payload = api(
-        "POST",
-        f"/repos/{repo()}/git/refs",
-        {"ref": f"refs/tags/{name}", "sha": sha},
-    )
-    if status not in (201, 200):
-        raise RuntimeError(f"cannot create GitHub tag: {status} {payload}")
-    print(f"created GitHub tag {name} -> {sha}")
+def default_branch() -> str:
+    return os.environ.get("GITHUB_DEFAULT_BRANCH", "main")
 
 
 def dispatch() -> None:
+    # Dispatch from the default branch so the workflow file exists, and build
+    # the exact release commit through the workflow's ref input. This avoids
+    # needing Contents:write just to create a GitHub tag.
     status, payload = api(
         "POST",
         f"/repos/{repo()}/actions/workflows/{workflow()}/dispatches",
-        {"ref": tag(), "inputs": {"ref": tag()}},
+        {"ref": default_branch(), "inputs": {"ref": commit_sha()}},
     )
     if status not in (204, 201):
         raise RuntimeError(f"cannot dispatch workflow: {status} {payload}")
-    print(f"dispatched {workflow()} on {tag()}")
+    print(f"dispatched {workflow()} on {default_branch()} for {commit_sha()}")
 
 
 def parse_time(value: str) -> datetime:
@@ -136,7 +123,7 @@ def find_run(dispatched_at: datetime) -> dict | None:
         return None
     for run in payload.get("workflow_runs", []):
         created = run.get("created_at", "")
-        if run.get("head_branch") != tag() or not created:
+        if run.get("head_branch") != default_branch() or not created:
             continue
         if parse_time(created) >= dispatched_at - timedelta(seconds=60):
             return run
@@ -207,7 +194,6 @@ def install(archive: Path) -> None:
 
 
 def main() -> int:
-    ensure_github_tag()
     dispatched_at = datetime.now(timezone.utc)
     dispatch()
     run = wait_run(dispatched_at)
