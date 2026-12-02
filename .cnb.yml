@@ -136,3 +136,62 @@ $:
           timeout: 10m
           script: |
             python3 scripts/ci/prepare_release.py --bump "$RELEASE_BUMP"
+
+"v*":
+  tag_push:
+    - name: release
+      runner:
+        tags: cnb:arch:amd64
+        cpus: 8
+      imports:
+        - https://cnb.cool/ChenXu233/secrets/-/blob/main/remote-software-gh-wrokflow-token.yml
+      env:
+        GITHUB_REPO: ChenXu233/farwing
+        GITHUB_WORKFLOW: windows-build.yml
+      stages:
+        - name: check version
+          timeout: 10m
+          image: python:3.12-bookworm
+          script: |
+            python3 scripts/ci/check_version.py --tag "$CNB_BRANCH"
+        - name: build web console
+          timeout: 20m
+          image: node:22-bookworm
+          script: |
+            cd server/web
+            npm ci
+            npm run build
+        - name: build linux servers
+          timeout: 90m
+          image: rust:1.95-bookworm
+          script: |
+            sh scripts/ci/build_linux_server.sh
+        - name: fetch windows artifact
+          timeout: 100m
+          image: python:3.12-bookworm
+          script: |
+            apt-get update
+            apt-get install -y --no-install-recommends git unzip ca-certificates
+            python3 scripts/ci/fetch_windows_artifact.py
+        - name: package release
+          timeout: 30m
+          image: python:3.12-bookworm
+          script: |
+            apt-get update
+            apt-get install -y --no-install-recommends git ca-certificates
+            sh scripts/ci/package_release.sh
+        - name: create cnb release
+          type: git:release
+          options:
+            title: Farwing $CNB_BRANCH
+            descriptionFromFile: release-assets/release-notes.md
+            latest: true
+        - name: upload release assets
+          image: cnbcool/attachments:latest
+          settings:
+            attachments:
+              - release-assets/*.exe
+              - release-assets/*.tar.gz
+              - release-assets/*.zip
+              - release-assets/SHA256SUMS.txt
+              - release-assets/release-notes.md
