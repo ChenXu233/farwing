@@ -172,7 +172,7 @@ $:
           script: |
             apt-get update
             apt-get install -y --no-install-recommends git unzip ca-certificates
-            python3 scripts/ci/fetch_windows_artifact.py
+            python3 -u scripts/ci/fetch_windows_artifact.py
         - name: package release
           timeout: 30m
           image: python:3.12-bookworm

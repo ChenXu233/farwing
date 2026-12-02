@@ -107,7 +107,7 @@ def dispatch() -> None:
     )
     if status not in (204, 201):
         raise RuntimeError(f"cannot dispatch workflow: {status} {payload}")
-    print(f"dispatched {workflow()} on {default_branch()} for {commit_sha()}")
+    print(f"dispatched {workflow()} on {default_branch()} for {commit_sha()}", flush=True)
 
 
 def parse_time(value: str) -> datetime:
@@ -137,15 +137,25 @@ def wait_run(dispatched_at: datetime) -> dict:
         if run:
             status = run.get("status")
             if status == "completed":
-                print(f"run {run.get('id')} completed: {run.get('conclusion')}")
+                print(f"run {run.get('id')} completed: {run.get('conclusion')}", flush=True)
                 if run.get("conclusion") != "success":
                     raise RuntimeError(f"GitHub run failed: {run.get('html_url')}")
                 return run
-            print(f"run {run.get('id')} status={status}")
+            print(f"run {run.get('id')} status={status}", flush=True)
         else:
-            print("waiting for GitHub run...")
+            print("waiting for GitHub run...", flush=True)
         time.sleep(20)
     raise RuntimeError("timed out waiting for GitHub run")
+
+
+class StripAuthOnRedirect(urllib.request.HTTPRedirectHandler):
+    """Do not forward the GitHub token to the signed download host."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        new = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if new is not None:
+            new.headers.pop("Authorization", None)
+        return new
 
 
 def download(run: dict) -> Path:
@@ -169,9 +179,10 @@ def download(run: dict) -> Path:
         },
     )
     destination = Path(tempfile.mkdtemp(prefix="farwing-gh-")) / "artifact.zip"
-    with urllib.request.urlopen(request, timeout=600) as response, destination.open("wb") as output:
+    opener = urllib.request.build_opener(StripAuthOnRedirect())
+    with opener.open(request, timeout=600) as response, destination.open("wb") as output:
         shutil.copyfileobj(response, output)
-    print(f"downloaded artifact {artifact['id']} -> {destination}")
+    print(f"downloaded artifact {artifact['id']} -> {destination}", flush=True)
     return destination
 
 
@@ -189,8 +200,8 @@ def install(archive: Path) -> None:
     target_server = ROOT / "server" / "target-sig" / "release" / "farwing-server.exe"
     shutil.copyfile(client, target_client)
     shutil.copyfile(server, target_server)
-    print(f"installed {target_client}")
-    print(f"installed {target_server}")
+    print(f"installed {target_client}", flush=True)
+    print(f"installed {target_server}", flush=True)
 
 
 def main() -> int:
