@@ -39,6 +39,21 @@ jobs:
           toolchain: "1.95"
           components: rustfmt
 
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          # Root client, the standalone server workspace and xtask all have
+          # their own target directories; cache all three.
+          workspaces: |
+            . -> target
+            server -> target
+            xtask -> target
+          # Keep a partially built cache when a cold build fails, so the next
+          # attempt does not start from zero again.
+          cache-on-failure: true
+          # Only main writes the cache; tags/PRs restore it.
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
       - name: Install Node.js
         uses: actions/setup-node@v4
         with:
