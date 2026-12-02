@@ -40,6 +40,23 @@ main:
             npm run check
             npm run build
 
+    - name: auto-tag-release
+      runner:
+        tags: cnb:arch:amd64
+        cpus: 2
+      docker:
+        image: python:3.12-bookworm
+      stages:
+        - name: install git
+          timeout: 10m
+          script: |
+            apt-get update
+            apt-get install -y --no-install-recommends git ca-certificates
+        - name: tag release commit
+          timeout: 5m
+          script: |
+            python3 scripts/ci/auto_tag.py --require-release-commit
+
   pull_request:
     - name: linux-rust-checks
       runner:
@@ -98,3 +115,24 @@ main:
           script: |
             python3 scripts/ci/sync_upstream.py --dry-run --report upstream-sync-report.md
             cat upstream-sync-report.md
+
+$:
+  web_trigger_prepare_release:
+    - name: prepare-release
+      runner:
+        tags: cnb:arch:amd64
+        cpus: 2
+      docker:
+        image: python:3.12-bookworm
+      env:
+        RELEASE_BUMP: $RELEASE_BUMP
+      stages:
+        - name: install git
+          timeout: 10m
+          script: |
+            apt-get update
+            apt-get install -y --no-install-recommends git ca-certificates
+        - name: prepare release
+          timeout: 10m
+          script: |
+            python3 scripts/ci/prepare_release.py --bump "$RELEASE_BUMP"

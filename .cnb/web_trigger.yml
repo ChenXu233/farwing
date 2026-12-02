@@ -1,0 +1,22 @@
+branch:
+  - reg: ^main$
+    buttons:
+      - name: 准备发布
+        description: 创建版本递增提交和 release PR
+        event: web_trigger_prepare_release
+        groupName: 发布
+        permissions:
+          roles:
+            - master
+        inputs:
+          RELEASE_BUMP:
+            name: 版本递增
+            type: radio
+            default: patch
+            options:
+              - name: Patch
+                value: patch
+              - name: Minor
+                value: minor
+              - name: Major
+                value: major
