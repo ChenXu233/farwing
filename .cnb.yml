@@ -74,3 +74,27 @@ main:
             npm ci
             npm run check
             npm run build
+
+
+  "crontab: 0 3 * * 1":
+    - name: upstream-sync-dry-run
+      runner:
+        tags: cnb:arch:amd64
+        cpus: 2
+      docker:
+        image: python:3.12-bookworm
+      env:
+        UPSTREAM_URL: https://github.com/djkcyl/farwing.git
+        UPSTREAM_REF: next
+        SYNC_BASE: main
+      stages:
+        - name: install git
+          timeout: 10m
+          script: |
+            apt-get update
+            apt-get install -y --no-install-recommends git ca-certificates
+        - name: dry run
+          timeout: 20m
+          script: |
+            python3 scripts/ci/sync_upstream.py --dry-run --report upstream-sync-report.md
+            cat upstream-sync-report.md
