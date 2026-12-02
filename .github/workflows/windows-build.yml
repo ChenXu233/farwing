@@ -1,0 +1,71 @@
+name: windows-build
+
+# CNB 是唯一主仓；这个工作流只负责在 Windows 上构建并上传 artifact。
+# 正式 Release 由 CNB 流水线创建，不在这里发布。
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to build (for example v0.1.0)"
+        required: true
+        type: string
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 120
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ inputs.tag || github.ref }}
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: "1.95"
+          components: rustfmt
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: server/web/package-lock.json
+
+      - name: Build web console
+        shell: pwsh
+        run: |
+          cd server/web
+          npm ci
+          npm run build
+
+      - name: Build Windows client
+        shell: pwsh
+        run: cargo dist
+
+      - name: Build Windows server
+        shell: pwsh
+        working-directory: server
+        run: cargo build --release --locked
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: farwing-windows
+          if-no-files-found: error
+          path: |
+            target/dist/Farwing-*-windows-x86_64.exe
+            server/target/release/farwing-server.exe

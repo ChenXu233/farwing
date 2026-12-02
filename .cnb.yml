@@ -1,0 +1,76 @@
+# CNB 主流水线：Linux 检查。
+#
+# Windows 客户端不在这里构建：CNB 官方只有 Linux runner，
+# 而客户端需要 MSVC / Windows SDK。Windows 构建由
+# .github/workflows/windows-build.yml 在 GitHub Actions 上完成。
+
+main:
+  push:
+    - name: linux-rust-checks
+      runner:
+        tags: cnb:arch:amd64
+        cpus: 8
+      docker:
+        image: rust:1.95-bookworm
+      env:
+        CARGO_TERM_COLOR: always
+      stages:
+        - name: protocol tests
+          timeout: 20m
+          script: |
+            cargo test --manifest-path crates/protocol/Cargo.toml --features crypto --lib
+        - name: server tests
+          timeout: 60m
+          script: |
+            cd server
+            cargo test --locked
+
+    - name: linux-web-checks
+      runner:
+        tags: cnb:arch:amd64
+        cpus: 4
+      docker:
+        image: node:22-bookworm
+      stages:
+        - name: web checks
+          timeout: 20m
+          script: |
+            cd server/web
+            npm ci
+            npm run check
+            npm run build
+
+  pull_request:
+    - name: linux-rust-checks
+      runner:
+        tags: cnb:arch:amd64
+        cpus: 8
+      docker:
+        image: rust:1.95-bookworm
+      env:
+        CARGO_TERM_COLOR: always
+      stages:
+        - name: protocol tests
+          timeout: 20m
+          script: |
+            cargo test --manifest-path crates/protocol/Cargo.toml --features crypto --lib
+        - name: server tests
+          timeout: 60m
+          script: |
+            cd server
+            cargo test --locked
+
+    - name: linux-web-checks
+      runner:
+        tags: cnb:arch:amd64
+        cpus: 4
+      docker:
+        image: node:22-bookworm
+      stages:
+        - name: web checks
+          timeout: 20m
+          script: |
+            cd server/web
+            npm ci
+            npm run check
+            npm run build
