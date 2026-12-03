@@ -24,6 +24,7 @@ const BLOCK: usize = 480;
 const MAX_SAMPLES: usize = 5_760;
 const MAX_PACKET: usize = 65_535;
 pub(crate) const MAX_VOLUME: u8 = 200;
+pub(crate) const HOST_MICROPHONE_TRACK: &str = "audio_1";
 #[derive(Clone, Copy, Debug, serde::Serialize, serde::Deserialize)]
 pub(crate) struct AudioSettings {
     pub volume: u8,
@@ -623,6 +624,7 @@ impl Drop for Engine {
 struct Renderer {
     engine: Engine,
     /// Where the call's blocks go, with this callback's output gain.
+    #[cfg(windows)]
     published: Option<&'static crate::platform::windows::call_sound::Writer>,
     gain: f32,
     resampler: Option<dsp::Resampler>,
@@ -640,6 +642,7 @@ impl Renderer {
             "{}",
             (crate::i18n::t().session.audio_output_rate_unsupported)(rate)
         );
+        #[cfg(windows)]
         let published = if shared.call.load(Ordering::Acquire) {
             crate::platform::windows::call_sound::writer()
         } else {
@@ -647,6 +650,7 @@ impl Renderer {
         };
         Ok(Self {
             engine: Engine::new(shared)?,
+            #[cfg(windows)]
             published,
             gain: 1.0,
             resampler: if rate == RATE {
@@ -667,6 +671,7 @@ impl Renderer {
             if self.input_offset == self.input.len() {
                 self.engine.block(&mut self.input)?;
                 self.input_offset = 0;
+                #[cfg(windows)]
                 if let Some(writer) = self.published {
                     writer.push(&self.input, self.gain);
                 }
@@ -706,6 +711,7 @@ struct Playing {
 
 impl Drop for Playing {
     fn drop(&mut self) {
+        #[cfg(windows)]
         if self.call
             && let Some(writer) = crate::platform::windows::call_sound::writer()
         {
@@ -723,6 +729,7 @@ fn build_stream<T: cpal::SizedSample + cpal::FromSample<f32>>(
     let channels = config.channels as usize;
     ensure!(channels > 0, "{}", crate::i18n::t().session.audio_output_no_channels);
     let mut renderer = Renderer::new(Arc::clone(&shared), config.sample_rate)?;
+    #[cfg(windows)]
     let published = renderer.published;
     let errors = Arc::clone(&shared);
     let decode_failed = Arc::clone(&failed);
@@ -740,6 +747,7 @@ fn build_stream<T: cpal::SizedSample + cpal::FromSample<f32>>(
                 } else {
                     (bits & 255) as f32 / 100.0
                 };
+                #[cfg(windows)]
                 if let Some(writer) = renderer.published {
                     let time = info.timestamp().callback.duration_since(cpal::StreamInstant::ZERO);
                     writer.anchor((time.as_nanos() / 100) as u64, renderer.unconsumed());
@@ -792,8 +800,12 @@ fn build_stream<T: cpal::SizedSample + cpal::FromSample<f32>>(
         .context(crate::i18n::t().session.audio_output_open_failed)?;
     let playing = Playing {
         _stream: stream,
+        #[cfg(windows)]
         call: published.is_some(),
+        #[cfg(not(windows))]
+        call: false,
     };
+    #[cfg(windows)]
     if let Some(writer) = published {
         writer.begin(device.id().map(|id| id.id().to_owned()).unwrap_or_default().as_str());
     }
