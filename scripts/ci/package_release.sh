@@ -17,6 +17,7 @@ cp server/target-sig/release/farwing-server.exe \
 cp "$OUT/farwing-server-$VERSION-linux.tar.gz" \
    "$OUT/farwing-server-v$VERSION-linux.tar.gz"
 cp "$OUT"/Farwing-"$VERSION"-*.zip "$OUT/Farwing-v$VERSION-full.zip"
+rm -f "$OUT/farwing-server-$VERSION-linux.tar.gz" "$OUT"/Farwing-"$VERSION"-*.zip
 
 # Corresponding source for AGPL/LGPL compliance.
 git archive --format=zip --prefix="Farwing-$TAG/" \

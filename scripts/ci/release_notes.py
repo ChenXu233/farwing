@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -17,9 +18,19 @@ def git(*args: str) -> str:
         ["git", *args],
         cwd=ROOT,
         text=True,
+        encoding="utf-8",
+        errors="replace",
         capture_output=True,
         check=True,
     ).stdout
+
+
+def resolve(ref: str) -> str:
+    try:
+        return git("rev-parse", "--verify", f"{ref}^{{commit}}").strip()
+    except subprocess.CalledProcessError:
+        # CNB tag checkouts do not always have the tag ref locally.
+        return os.environ.get("CNB_COMMIT") or "HEAD"
 
 
 def main() -> int:
@@ -36,7 +47,9 @@ def main() -> int:
             previous = git("describe", "--tags", "--abbrev=0", f"{args.tag}^").strip()
         except subprocess.CalledProcessError:
             previous = None
-    revision = f"{previous}..{args.tag}" if previous else args.tag
+    previous = resolve(previous) if previous else None
+    target = resolve(args.tag)
+    revision = f"{previous}..{target}" if previous else target
     commits = git("log", "--format=%h %s", revision).splitlines()
 
     lines = [
