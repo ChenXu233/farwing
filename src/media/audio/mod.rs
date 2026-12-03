@@ -737,6 +737,8 @@ fn build_stream<T: cpal::SizedSample + cpal::FromSample<f32>>(
         .build_output_stream(
             *config,
             move |output: &mut [T], info: &cpal::OutputCallbackInfo| {
+                #[cfg(not(windows))]
+                let _ = info;
                 shared.callbacks.fetch_add(1, Ordering::Relaxed);
                 let bits = shared.settings.load(Ordering::Relaxed);
                 let gain = if bits & 256 != 0

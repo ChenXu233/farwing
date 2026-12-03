@@ -25,6 +25,27 @@ main:
             cd server
             cargo test --locked
 
+    - name: linux-client-checks
+      runner:
+        tags: cnb:arch:amd64
+        cpus: 8
+      docker:
+        image: rust:1.95-bookworm
+      env:
+        CARGO_TERM_COLOR: always
+      stages:
+        - name: install build dependencies
+          timeout: 15m
+          script: |
+            apt-get update
+            apt-get install -y --no-install-recommends \
+              cmake nasm pkg-config libasound2-dev libwayland-dev \
+              libxkbcommon-dev libx11-dev libxcb1-dev
+        - name: client tests
+          timeout: 60m
+          script: |
+            cargo test --locked --lib --bins
+
     - name: linux-web-checks
       runner:
         tags: cnb:arch:amd64
@@ -76,6 +97,27 @@ main:
           script: |
             cd server
             cargo test --locked
+
+    - name: linux-client-checks
+      runner:
+        tags: cnb:arch:amd64
+        cpus: 8
+      docker:
+        image: rust:1.95-bookworm
+      env:
+        CARGO_TERM_COLOR: always
+      stages:
+        - name: install build dependencies
+          timeout: 15m
+          script: |
+            apt-get update
+            apt-get install -y --no-install-recommends \
+              cmake nasm pkg-config libasound2-dev libwayland-dev \
+              libxkbcommon-dev libx11-dev libxcb1-dev
+        - name: client tests
+          timeout: 60m
+          script: |
+            cargo test --locked --lib --bins
 
     - name: linux-web-checks
       runner:
