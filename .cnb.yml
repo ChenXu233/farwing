@@ -94,7 +94,7 @@ main:
 
 
   "crontab: 0 3 * * 1":
-    - name: upstream-sync-dry-run
+    - name: upstream-sync
       runner:
         tags: cnb:arch:amd64
         cpus: 2
@@ -110,10 +110,10 @@ main:
           script: |
             apt-get update
             apt-get install -y --no-install-recommends git ca-certificates
-        - name: dry run
-          timeout: 20m
+        - name: merge and open pull request
+          timeout: 30m
           script: |
-            python3 scripts/ci/sync_upstream.py --dry-run --report upstream-sync-report.md
+            python3 scripts/ci/sync_upstream.py --merge --push --pr --report upstream-sync-report.md
             cat upstream-sync-report.md
 
 $:
@@ -136,6 +136,32 @@ $:
           timeout: 10m
           script: |
             python3 scripts/ci/prepare_release.py --bump "$RELEASE_BUMP"
+
+  web_trigger_sync_upstream:
+    - name: sync-upstream
+      runner:
+        tags: cnb:arch:amd64
+        cpus: 2
+      docker:
+        image: python:3.12-bookworm
+      env:
+        SYNC_MODE: $SYNC_MODE
+        SYNC_REF: $SYNC_REF
+      stages:
+        - name: install git
+          timeout: 10m
+          script: |
+            apt-get update
+            apt-get install -y --no-install-recommends git ca-certificates
+        - name: sync upstream
+          timeout: 30m
+          script: |
+            if [ "$SYNC_MODE" = "dry-run" ]; then
+              python3 scripts/ci/sync_upstream.py --dry-run --upstream-ref "$SYNC_REF" --report upstream-sync-report.md
+            else
+              python3 scripts/ci/sync_upstream.py --merge --push --pr --upstream-ref "$SYNC_REF" --report upstream-sync-report.md
+            fi
+            cat upstream-sync-report.md
 
 "v*":
   tag_push:

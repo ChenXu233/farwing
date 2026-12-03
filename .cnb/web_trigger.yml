@@ -20,3 +20,25 @@ branch:
                 value: minor
               - name: Major
                 value: major
+      - name: 同步上游
+        description: 合并 upstream/next 并创建同步 PR
+        event: web_trigger_sync_upstream
+        groupName: 同步
+        permissions:
+          roles:
+            - master
+        inputs:
+          SYNC_MODE:
+            name: 模式
+            type: radio
+            default: dry-run
+            options:
+              - name: 只预检
+                value: dry-run
+              - name: 合并并开 PR
+                value: merge
+          SYNC_REF:
+            name: 上游引用
+            type: input
+            default: next
+            required: true
