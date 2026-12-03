@@ -380,6 +380,9 @@ def merge(args: argparse.Namespace, upstream_sha: str, commits: list[str]) -> tu
         f"Sync-Mode: merge"
     )
     git("commit", "-m", message)
+    parents = git("rev-list", "--parents", "-n", "1", "HEAD").split()
+    if len(parents) != 3:
+        raise RuntimeError("sync commit is not a two-parent merge commit")
     changed = git("diff", "--name-only", base_sha, "HEAD").splitlines()
     save_rerere()
 
