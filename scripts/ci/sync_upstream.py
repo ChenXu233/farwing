@@ -16,6 +16,7 @@ import io
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -221,9 +222,23 @@ def apply_lockfiles(resolved: list[str]) -> None:
         if path not in LOCKFILES:
             continue
         proc = run(["git", "checkout", "--theirs", "--", path], check=False)
-        if proc.returncode == 0:
-            git("add", "--", path)
-            resolved.append(f"{path}:lockfile-theirs")
+        if proc.returncode != 0:
+            continue
+        regenerated = False
+        if path in ("Cargo.lock", "server/Cargo.lock") and shutil.which("cargo"):
+            manifest = "Cargo.toml" if path == "Cargo.lock" else "server/Cargo.toml"
+            regenerated = run(
+                ["cargo", "generate-lockfile", "--manifest-path", manifest],
+                check=False,
+            ).returncode == 0
+        elif path == "server/web/package-lock.json" and shutil.which("npm"):
+            regenerated = run(
+                ["npm", "--prefix", "server/web", "install", "--package-lock-only", "--ignore-scripts"],
+                check=False,
+                env={**os.environ, "npm_config_audit": "false", "npm_config_fund": "false"},
+            ).returncode == 0
+        git("add", "--", path)
+        resolved.append(f"{path}:lockfile-{'regenerated' if regenerated else 'theirs'}")
 
 
 def risk_paths(changed: list[str]) -> list[str]:
