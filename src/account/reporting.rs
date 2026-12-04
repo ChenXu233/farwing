@@ -1,6 +1,6 @@
 //! A diagnostic view of this process's device publisher, mirrored by the resident.
 #[cfg(windows)]
-use crate::platform::windows::device_profile::Hardware;
+use crate::account::hardware::Hardware;
 use serde::{Deserialize, Serialize};
 use std::sync::{LazyLock, Mutex};
 

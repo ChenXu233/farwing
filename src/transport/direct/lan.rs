@@ -55,7 +55,7 @@ fn announce(local: &LocalDevice, port: u16, methods: Vec<String>, nonce: &str) -
         v: farwing_protocol::PROTOCOL_VERSION,
         device_id: local.identity.device_id.clone(),
         name: local.name.clone(),
-        platform: farwing_protocol::Platform::Windows,
+        platform: crate::platform::PLATFORM,
         version: String::new(),
         public_key: local.identity.public_key(),
         port,
@@ -143,7 +143,7 @@ async fn send(socket: &UdpSocket, message: &impl serde::Serialize, to: SocketAdd
 #[cfg(windows)]
 fn join_lan_adapters(socket: &UdpSocket, joined: &mut Vec<Ipv4Addr>) {
     let socket = socket2::SockRef::from(socket);
-    for address in crate::platform::windows::device_profile::lan_ipv4_addresses() {
+    for address in crate::platform::network::lan_ipv4_addresses() {
         if joined.contains(&address) {
             continue;
         }
@@ -211,7 +211,7 @@ pub(crate) async fn discover(wait: Duration) -> Result<Vec<Found>> {
     #[cfg(windows)]
     let sockets = {
         let mut sockets = sockets;
-        for address in crate::platform::windows::device_profile::lan_ipv4_addresses() {
+        for address in crate::platform::network::lan_ipv4_addresses() {
             match query_socket(address) {
                 Ok(socket) => sockets.push((Arc::new(socket), true)),
                 Err(error) => tracing::debug!(%error, %address, "LAN discovery adapter unavailable"),

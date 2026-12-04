@@ -288,17 +288,14 @@ impl NativeIdentity {
 
     pub(crate) fn device_init_request(
         &self,
-        #[cfg(windows)] profile: &crate::platform::windows::device_profile::Hardware,
+        #[cfg(windows)] profile: &crate::account::hardware::Hardware,
         #[cfg(target_os = "linux")] profile: &crate::platform::linux::device_profile::DeviceProfile,
     ) -> Result<DeviceInitRequest> {
         self.validate_schema()?;
         Ok(DeviceInitRequest {
             installation_id: self.client_id.clone(),
             name: self.name.clone().unwrap_or_else(|| profile.name.clone()),
-            #[cfg(windows)]
-            platform: farwing_protocol::Platform::Windows,
-            #[cfg(target_os = "linux")]
-            platform: farwing_protocol::Platform::Linux,
+            platform: crate::platform::PLATFORM,
             os: profile.os.clone(),
             version: env!("CARGO_PKG_VERSION").to_owned(),
             capabilities: crate::account::feature_ability::local_capabilities(),
