@@ -6,7 +6,7 @@ use super::{
 use crate::account::api::{ApiFailure, ErrorCode};
 use crate::account::client::AuthenticatedClient;
 #[cfg(windows)]
-use crate::session::progress::ConnectionProgress;
+use crate::application::viewer::ConnectionProgress;
 use crate::i18n::t;
 use crate::media::{ConnectionMediaOptions, ConnectionMediaProfile, LocalDisplayInfo};
 #[cfg(windows)]
@@ -34,7 +34,7 @@ pub(super) struct ResolvedConnection {
     #[cfg(windows)]
     pub(super) refresh_after_upgrade: bool,
     #[cfg(windows)]
-    pub(super) background: Option<crate::media::wallpaper::Source>,
+    pub(super) background: Option<crate::application::wallpaper::Source>,
 }
 
 impl ResolvedConnection {
@@ -453,7 +453,7 @@ pub(super) async fn resolve_connection_with_client(
         _ => bail!("{}", (t().session.error_several_devices_named)(alias)),
     };
     let background =
-        crate::media::wallpaper::Source::new(&device.device_id, &device.wallpaper_url);
+        crate::application::wallpaper::Source::new(&device.device_id, &device.wallpaper_url);
     if let Some(reporter) = reporter {
         reporter(ConnectionProgress::background(background.clone()));
     }

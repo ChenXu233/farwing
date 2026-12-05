@@ -20,7 +20,7 @@ pub struct ConnectionProgress {
     /// The other side ended the session (rather than it failing).
     pub(crate) ended: bool,
     #[cfg(windows)]
-    pub(crate) background: Option<crate::media::wallpaper::Source>,
+    pub(crate) background: Option<crate::application::wallpaper::Source>,
     /// An automatic reconnection is waiting; the user may skip the wait.
     pub(crate) retry: Option<RetryNow>,
 }
@@ -112,7 +112,7 @@ impl ConnectionProgress {
 
 #[cfg(windows)]
 impl ConnectionProgress {
-    pub(crate) fn background(source: crate::media::wallpaper::Source) -> Self {
+    pub(crate) fn background(source: crate::application::wallpaper::Source) -> Self {
         Self {
             background: Some(source),
             ..Self::working(0, "", "")

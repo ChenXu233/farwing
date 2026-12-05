@@ -3,7 +3,7 @@ use super::{
     frames::mutex_lock, hud, key_usage, participants, stream_menu, waiting,
 };
 use crate::application::viewer_shortcuts::{self, Action, WindowShortcuts};
-use crate::session::progress::{ConnectionProgress, ConnectionProgressState};
+use crate::connection_progress::{ConnectionProgress, ConnectionProgressState};
 use crate::features::stream_control::{
     CursorImage, DisplayTopologyAction, MouseMode, RemoteScreen, StreamControlHandle,
 };

@@ -25,7 +25,7 @@ pub(super) struct WindowContext {
     pub monitor: watch::Sender<Option<crate::diagnostics::performance::PerformanceMonitor>>,
     pub target: watch::Sender<Option<ViewerTarget>>,
     pub key: String,
-    pub background: Option<crate::media::wallpaper::Source>,
+    pub background: Option<crate::application::wallpaper::Source>,
 }
 pub(crate) struct ViewerHandle {
     controller_id: String,
@@ -111,7 +111,7 @@ pub(crate) fn start(
     id: Option<String>,
     assist: Option<crate::account::assist::AssistRequest>,
     options: ConnectionMediaOptions,
-    background: Option<crate::media::wallpaper::Source>,
+    background: Option<crate::application::wallpaper::Source>,
 ) -> ViewerHandle {
     let controller_id = client.device_id();
     let cancel = client.ended().child_token();
@@ -151,7 +151,7 @@ fn launch(
     assist: Option<crate::account::assist::AssistRequest>,
     direct: Option<super::direct::DirectRequest>,
     options: ConnectionMediaOptions,
-    background: Option<crate::media::wallpaper::Source>,
+    background: Option<crate::application::wallpaper::Source>,
 ) -> ViewerHandle {
     let done = CancellationToken::new();
     {
