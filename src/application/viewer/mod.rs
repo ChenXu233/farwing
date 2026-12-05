@@ -48,8 +48,8 @@ pub(crate) fn desktop_input_hook() -> Result<DesktopInputHook> {
 
 mod windows_ui;
 
-pub use crate::connection_progress::{ConnectionProgress, ConnectionProgressState};
-pub(crate) use crate::connection_progress::RetryNow;
+pub use crate::session::progress::{ConnectionProgress, ConnectionProgressState};
+pub(crate) use crate::session::progress::RetryNow;
 
 #[derive(Clone, Default)]
 pub(crate) struct ViewerDisplayHandle {

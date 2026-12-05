@@ -12,6 +12,7 @@ pub(crate) mod frame_meta;
 pub(crate) mod microphone;
 pub(crate) mod video_color;
 pub(crate) mod video_format;
+pub(crate) mod wallpaper;
 
 mod profile;
 pub use profile::*;

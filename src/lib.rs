@@ -31,8 +31,6 @@ pub mod application;
 #[cfg(target_os = "linux")]
 #[path = "application/linux.rs"]
 pub mod application;
-#[path = "application/connection_progress.rs"]
-mod connection_progress;
 pub mod diagnostics;
 pub mod features;
 pub mod i18n;

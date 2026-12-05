@@ -5,7 +5,9 @@ use super::{ConnectionProgressReporter, ControllerConnection, report_progress};
 #[cfg(windows)]
 use super::{RECOVERY_LIMIT, Recovery, cancellable, recovery, recovery_backoff, viewing, windows};
 #[cfg(windows)]
-use crate::application::viewer::{ConnectionProgress, ViewerDisplayHandle, ViewerWindowEvent};
+use crate::application::viewer::{ViewerDisplayHandle, ViewerWindowEvent};
+#[cfg(windows)]
+use crate::session::progress::ConnectionProgress;
 use crate::i18n::t;
 use crate::media::{ConnectionMediaOptions, ConnectionMediaProfile, LocalDisplayInfo};
 #[cfg(windows)]

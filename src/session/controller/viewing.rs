@@ -7,9 +7,9 @@ use super::{
 };
 use crate::account::client::AuthenticatedClient;
 use crate::application::viewer::{
-    ConnectionProgress, NativeViewerSession, ViewerDisplayHandle, ViewerWindowEvent,
-    run_connecting_viewer_window,
+    NativeViewerSession, ViewerDisplayHandle, ViewerWindowEvent, run_connecting_viewer_window,
 };
+use crate::session::progress::ConnectionProgress;
 use crate::i18n::t;
 use crate::media::ConnectionMediaOptions;
 use anyhow::{Context as _, Result, anyhow};
@@ -652,7 +652,7 @@ pub(super) async fn replace_room(
     alias: &str,
     window: Option<winit::window::WindowId>,
     progress: ConnectionProgress,
-    background: Option<crate::application::wallpaper::Source>,
+    background: Option<crate::media::wallpaper::Source>,
     reporter: &mut ConnectionProgressReporter,
     cancel: &CancellationToken,
 ) -> Result<ViewerDisplayHandle> {

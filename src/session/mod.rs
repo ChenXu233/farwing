@@ -11,3 +11,4 @@ pub(crate) mod reconnect;
 pub(crate) mod startup;
 
 pub(crate) mod negotiation;
+pub(crate) mod progress;

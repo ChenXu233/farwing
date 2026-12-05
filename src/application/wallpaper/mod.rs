@@ -10,24 +10,7 @@ use std::{
 };
 use tokio_util::sync::CancellationToken;
 
-#[derive(Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-pub(crate) struct Source {
-    pub device_id: String,
-    pub url: String,
-}
-impl Source {
-    pub fn new(device_id: &str, url: &str) -> Self {
-        Self {
-            device_id: device_id.into(),
-            url: url.into(),
-        }
-    }
-}
-impl std::fmt::Debug for Source {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("WallpaperSource").finish_non_exhaustive()
-    }
-}
+pub(crate) use crate::media::wallpaper::Source;
 
 struct Entry {
     url: String,

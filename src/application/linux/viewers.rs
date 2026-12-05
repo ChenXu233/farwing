@@ -2,7 +2,7 @@ use super::viewer::{ViewerWindow, viewport_builder};
 use super::{Event, device_switch};
 use crate::account::api::DeviceList;
 use crate::account::client::AuthenticatedClient;
-use crate::connection_progress::{ConnectionProgress, ConnectionProgressState, RetryNow};
+use crate::session::progress::{ConnectionProgress, ConnectionProgressState, RetryNow};
 use crate::features::remote_upgrade::{
     UPDATE_WAIT_LIMIT, progress_prompt, wait_for_update_readiness,
 };

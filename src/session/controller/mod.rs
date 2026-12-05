@@ -5,7 +5,7 @@ use crate::application::viewer::{
     ConnectionProgress, NativeViewerSession, ViewerDisplayHandle, ViewerLaunchConfig,
 };
 #[cfg(target_os = "linux")]
-use crate::connection_progress::ConnectionProgress;
+use crate::session::progress::ConnectionProgress;
 use crate::features::stream_control::StreamControlHandle;
 use crate::i18n::t;
 use crate::media::{ConnectionMediaOptions, ConnectionMediaProfile, LocalDisplayInfo, VideoCodec};
