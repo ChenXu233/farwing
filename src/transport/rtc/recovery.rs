@@ -3,8 +3,8 @@
 //! keyframe while this receiver holds long-term references; a PLI follows if
 //! nothing decodable arrives in time.
 
+use super::control_wire::VideoFeedback;
 use crate::features::stream_control::StreamControlHandle;
-use crate::features::stream_control::wire::VideoFeedback;
 use crate::media::frame_meta::FrameMeta;
 use crate::transport::video_receiver::recovery::Snapshot;
 use std::time::{Duration, Instant};

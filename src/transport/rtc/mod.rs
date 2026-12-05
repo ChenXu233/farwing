@@ -3,6 +3,7 @@
 mod channels;
 mod clock;
 mod core;
+pub(crate) mod control_wire;
 mod feedback;
 mod forward;
 pub(crate) mod impair;
