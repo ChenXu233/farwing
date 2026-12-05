@@ -14,7 +14,7 @@ use super::tracks::{MediaKind, VideoTrackRegistry};
 use super::workers::{SessionWorkers, std_mutex_lock};
 use crate::account::api::ServerApi;
 use crate::features::stream_control::StreamControlHandle;
-use crate::features::stream_control::wire::{ForwardStatus, MediaForward};
+use super::control_wire::{ForwardStatus, MediaForward};
 use crate::media::frame_crypto::{Decryptor, FrameKey};
 use crate::transport::rtcp_timing::RtcpTiming;
 use anyhow::{Context, Result, bail};
